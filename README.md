@@ -160,12 +160,12 @@ Once the file share is retrieved by the `GetFileShareAsync()` method, the object
 
 #### Search local source paths
 Data transfer workflows often involve large datasets stored on network servers or other enterprise storage devices. In many cases, the data transfer operator would like to transfer all of the files contained within a specified path. It's achieved with enumerators, created with `EnumerationBuilder` class.
-Enumerators supports features like:
+Enumerators support features like:
 * reporting current statistics, 
-* batching (dividing transfer on smaller chunks),
+* batching (dividing transfer into smaller chunks),
 * filtering files and directories.
 
-For large datasets (IE 1M+), it's recommended to serialize the results to disk and batching the results in smaller chunks. Since the test dataset is small, the enumeration option is used. Enumeration returns the `IEnumerable` of `TransferPath` objects and uses the lambda expression to report useful statistics.
+For large datasets (IE 1M+), it's recommended to serialize the results to disk and batch the results in smaller chunks. Since the test dataset is small, the enumeration option is used. Enumeration returns the `IEnumerable` of `TransferPath` objects and uses the lambda expression to report useful statistics.
 
 #### Create job TransferRequest objects
 When defining a `TransferRequest` object to support transfer jobs, `TransferPath` objects are *never* added to the request as this responsibility is handled by the transfer job. Among the available overloads, the `ForUploadJob()` and `ForDownloadJob()` methods accept a target path and `TransferContext` object.
@@ -174,7 +174,7 @@ When defining a `TransferRequest` object to support transfer jobs, `TransferPath
 The transfer client is used to construct a new transfer job where `TransferPath` objects can be added at any point in time. It's understood that files are *immediately* transferred in the order that they've been added to the job. The `ITransferJob` instance is wrapped in a using block so that all resources are properly disposed.
 
 #### Change the data rate
-One of the other advantages with using a job is that it provides the API caller an object to perform job-specific operations like increasing or decreasing the data rate. Because not all TAPI client support this feature, a convenient `IsDataRateChangeSupported` property is provided by the `ITransferJob` object.
+One of the other advantages with using a job is that it provides the API caller an object to perform job-specific operations like increasing or decreasing the data rate. Because not all TAPI clients support this feature, a convenient `IsDataRateChangeSupported` property is provided by the `ITransferJob` object.
 
 #### Start or debug
 Start or debug the project and ensure 5 files are successfully uploaded/downloaded and the application terminates with a zero exit code.
@@ -280,8 +280,8 @@ Before you can create a client, you have to provide a `ClientConfiguration` inst
 | ---------------------------| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------|
 | BadPathErrorsRetry         | Enable or disable whether to retry intermittent `TransferPathStatus.BadPathError` I/O errors or treat as a fatal error.           						                                                                               | false						        |
 | BcpRootFolder              | The name of the folder, located at the root of the file shares, where all bulk-load files are stored.             						                                                                                                   | null  					            |
-| Client                     | The transfer client unique identifier. This is automatically set when the transfer client is constructed via best-fit strategy.                                                                                                             | WellKnownTransferClient.Unassigned |
-| ClientId                   | The well-known transfer client value. This is automatically set when the transfer client is constructed via best-fit strategy.                                                                                                              | Guid.Empty                         |
+| Client                     | The well-known transfer client value. This is automatically set when the transfer client is constructed via best-fit strategy.                                                                                                              | WellKnownTransferClient.Unassigned |
+| ClientId                   | The transfer client unique identifier. This is automatically set when the transfer client is constructed via best-fit strategy.                                                                                                             | Guid.Empty                         |
 | CookieContainer            | The HTTP cookie container.                                                                                                                                                                                                                  | new instance                       |
 | Credential                 | The optional credential used in place of the workspace file share credential. Only specify the `Credential` or `TargetFileShare` property but not both.                                                                                  | null                               |
 | FileNotFoundErrorsDisabled | Enable or disable whether to treat missing files as warnings or errors.                                                                                                                                                                     | false                              |
@@ -316,7 +316,7 @@ using (ITransferClient client = host.CreateClient(new FileShareClientConfigurati
 { }
 ```
 
-The construction can also be driven by a `IDictionary<string, string>` containing name/value pairs. This is ideal in situations where the decision on which client to construct and how to configure is dynamically driven.
+The construction can also be driven by an `IDictionary<string, string>` containing name/value pairs. This is ideal in situations where the decision on which client to construct and how to configure is dynamically driven.
 
 ```csharp
 Dictionary<string, string> existingProperties;
@@ -613,7 +613,7 @@ When the `IRelativityTransferHost` object is constructed, the API user is requir
 Although many Relativity applications are geared around the workspace, there are situations where the workspace may not be known, doesn't exist, or the application simply wants to specify a target file share. For more advanced transfer scenarios, the `IFileStorageSearch` API is used to retrieve file shares and the `ClientConfiguration` object is assigned the target file share.
 
 #### Resource pools and security
-The workspace represents both a functional and security boundary required by many Relativity API's. The resource pool is the set of servers and file repositories associated with the workspace. Bypassing workspaces and querying these objects directly represents a security risk and, as such, requires `View Admin Repository` Admin Operations rights. In short, the API user must have **Admin Rights** to search for *all* file shares or specify *non-workspace* search criteria.
+The workspace represents both a functional and security boundary required by many Relativity APIs. The resource pool is the set of servers and file repositories associated with the workspace. Bypassing workspaces and querying these objects directly represents a security risk and, as such, requires `View Admin Repository` Admin Operations rights. In short, the API user must have **Admin Rights** to search for *all* file shares or specify *non-workspace* search criteria.
 
 #### RelativityFileShare
 This object represents a standard file share resource server and includes several RelativityOne cloud-specific properties.
@@ -664,7 +664,7 @@ The search criteria is exposed through the `FileStorageSearchContext` object. **
 
 ***Note:** All condition search options support standard Relativity query operators.*
 
-The following example uses the context to search for all files shares within the specified workspace:
+The following example uses the context to search for all file shares within the specified workspace:
 
 ```csharp
 // This does NOT require admin rights.
@@ -672,7 +672,7 @@ FileStorageSearchContext context = new FileStorageSearchContext { WorkspaceId = 
 FileStorageSearchResults results = await fileStorageSearch.SearchAsync(context, token).ConfigureAwait(false);
 ```
 
-The following example uses the context to search for all files shares within any resource pool that matches the specified condition.
+The following example uses the context to search for all file shares within any resource pool that matches the specified condition.
 
 ```csharp
 // This DOES require admin rights.
@@ -680,7 +680,7 @@ FileStorageSearchContext context = new FileStorageSearchContext { ResourcePoolCo
 FileStorageSearchResults results = await fileStorageSearch.SearchAsync(context, token).ConfigureAwait(false);
 ```
 
-The following example uses the context to search for the the file share that matches the specified resource server.
+The following example uses the context to search for the file share that matches the specified resource server.
 
 ```csharp
 // This DOES require admin rights.
@@ -688,7 +688,7 @@ FileStorageSearchContext context = new FileStorageSearchContext { ResourceServer
 FileStorageSearchResults results = await fileStorageSearch.SearchAsync(context, token).ConfigureAwait(false);
 ```
 
-The following example uses the context to search for all files shares within the instance:
+The following example uses the context to search for all file shares within the instance:
 
 ```csharp
 // This DOES require admin rights.
@@ -1047,7 +1047,7 @@ The ITransferIssue object includes the following properties:
 | Property         | Description |
 | ---------------- |--------------------------------------------------------------------------------------------------------------------------------------- |
 | Attributes       | The bitwise transfer issue attributes (for example, `Warning`, `Error`, `File`, `FileNotFound`) |
-| Code             | The client specific-warning or error code associated with the error. |
+| Code             | The client-specific warning or error code associated with the error. |
 | Index            | The issue order or index in which the error was added. |
 | MaxRetryAttempts | The maximum number of retry attempts. |
 | Message          | The message associated with this issue. |
